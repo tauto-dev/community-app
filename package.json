@@ -1,0 +1,21 @@
+{
+  "name": "community-app",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "yarn workspace tauto-app dev",
+    "lint:client-boundaries": "yarn workspace tauto-app -s lint:client-boundaries",
+    "ci": "sh scripts/ci-local.sh"
+  },
+  "resolutions": {
+    "react-is": "19.2.6"
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
+  "license": "AGPL-3.0-only"
+}

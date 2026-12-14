@@ -1,0 +1,102 @@
+{
+  "$schema": "https://react.doctor/schema/config.json",
+  // Suppressions below are validated false positives — each was checked
+  // against the rule's canonical validation prompt (react.doctor/prompts/rules).
+  // Genuinely deferred findings (no-many-boolean-props, no-adjust-state-on-
+  // prop-change, nextjs-no-client-side-redirect) are intentionally NOT
+  // suppressed so they stay visible until addressed.
+  "ignore": {
+    // Storybook build output — not source code.
+    "files": ["storybook-static/**"],
+    "overrides": [
+      {
+        // Credential-establishing endpoints (identify/login/logout/OTP):
+        // no prior session can exist, so an auth gate is impossible by design.
+        // The rule's own validation prompt lists these as its key false positive.
+        "files": [
+          "src/server/actions/auth.actions.ts",
+          "src/server/actions/otp.actions.ts",
+          // 2FA login step: the partial token is the credential (API-validated).
+          "src/server/actions/two-factor-login.actions.ts",
+          // Community invite preview / reset-link redemption: the single-use
+          // link token is the credential (API-validated, rate-limited).
+          "src/server/actions/invitation-link.actions.ts"
+        ],
+        "rules": ["react-doctor/server-auth-actions"]
+      },
+      {
+        // height 0 <-> 'auto' inside <AnimatePresence> is framer-motion's
+        // FLIP reveal pattern (measured once, not per-frame layout thrash).
+        "files": [
+          "src/components/features/auth/register-step/RegisterPasswordFields.tsx"
+        ],
+        "rules": ["react-doctor/no-layout-property-animation"]
+      },
+      {
+        // Cleanup exists, helper-based so the matcher misses it. useLiveTopology's
+        // SSE effect returns a teardown that calls stopLiveUpdates() (events.close()
+        // + clearInterval(fallback)) and removeEventListener with the same handler
+        // ref. BillingPaymentMethodsPanel tracks its setTimeout in a `retryTimer`
+        // let, cleared from the returned teardown — registration sits inside an
+        // async callback (fix-recipe case D). useRunLogs' SSE effect returns a
+        // teardown that removes the visibilitychange listener and calls close()
+        // (events.close()); the EventSource's own listeners die with it.
+        "files": [
+          "src/components/features/canvas/overview/useLiveTopology.ts",
+          "src/components/features/entity/run/useRunLogs.ts"
+        ],
+        "rules": ["react-doctor/effect-needs-cleanup"]
+      },
+      {
+        // `controller.signal.aborted` is an AbortSignal getter that must be read
+        // live — caching it would break abort detection. The enclosing do/while
+        // awaits fetch() each iteration (network-bound, not a hot CPU loop). The
+        // rule's own validation prompt rejects getter segments and unmeasured loops.
+        "files": ["src/components/features/canvas/overview/useLiveTopology.ts"],
+        "rules": ["react-doctor/js-cache-property-access"]
+      },
+      {
+        // Transparent proxies: upstream status is forwarded verbatim
+        // (`status: response.status`) and the body read is guarded with
+        // `.catch()` — the error payload is deliberately handled.
+        "files": ["src/app/api/v1/**"],
+        "rules": ["react-doctor/no-fetch-response-used-without-status-check"]
+      },
+      {
+        // `new Date().toISOString()` here is a one-shot startup log
+        // timestamp inside console.error, not a value stored and reused
+        // per SSR request.
+        "files": ["src/config/env.ts"],
+        "rules": ["react-doctor/no-impure-call-at-module-scope"]
+      },
+      {
+        // These modules are already code-split: every usage site imports the
+        // owning component through next/dynamic (MetricsSection for the
+        // recharts charts, Play/Inventory/Host forms + EnvironmentNode for
+        // YamlCodeWindow -> useEditorExtensions/CodeTheme).
+        "files": [
+          "src/components/features/namespace/ExecutionTimeChart.tsx",
+          "src/components/features/namespace/ExecutionTimeAreaChart.tsx",
+          "src/components/features/namespace/RunDistributionPanel.tsx",
+          "src/components/features/namespace/RunDistributionCharts.tsx",
+          "src/components/features/namespace/RunDistributionShared.tsx",
+          // Every importer loads it through next/dynamic (Play, Host, Inventory,
+          // InventorySourcePanel, EnvironmentNode).
+          "src/components/ui/inputs/YamlCodeWindow.tsx",
+          "src/components/ui/inputs/yaml-editor/useEditorExtensions.ts",
+          "src/styles/CodeTheme.tsx"
+        ],
+        "rules": ["react-doctor/prefer-dynamic-import"]
+      },
+      {
+        // Diff tokens are derived text spans with no identity; the list is
+        // fully re-derived on any change and never reordered — index-suffixed
+        // keys are deterministic here (documented inline at the call site).
+        "files": [
+          "src/components/features/entity/version-history/diff/DiffValueRenderer.tsx"
+        ],
+        "rules": ["react-doctor/no-array-index-as-key"]
+      }
+    ]
+  }
+}

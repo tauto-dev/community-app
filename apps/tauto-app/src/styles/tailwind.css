@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply antialiased;
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    /* Prevent layout shift when a scrollbar appears/disappears */
+    scrollbar-gutter: stable;
+    /* Required for framer-motion useScroll to calculate scroll offsets correctly */
+    position: relative;
+  }
+
+  /* A one-card page (sign-in, register...): a gutter on the right only would
+     push the card off-centre, so reserve it on both edges. */
+  html:has([data-centered-page]) {
+    scrollbar-gutter: stable both-edges;
+  }
+
+  /* App frame pages (AppFrame, #main): the window is the only scroller. No
+     reserved gutter: on a short page it is an empty lane at the window edge,
+     which Windows' classic scrollbars paint as a dead scrollbar track. */
+  html:has(#main) {
+    scrollbar-gutter: auto;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  /*
+   * Smooth theme transition — color properties only.
+   * Keeps component-level animations unaffected.
+   */
+  *,
+  *::before,
+  *::after {
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease,
+      fill 220ms ease,
+      stroke 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  /* Exclude elements with their own animation logic */
+  .mantine-Switch-track,
+  .mantine-Switch-thumb,
+  .mantine-Switch-trackLabel,
+  .mantine-Modal-content,
+  .mantine-Drawer-content,
+  .mantine-Popover-dropdown,
+  .mantine-Menu-dropdown,
+  .no-transition,
+  .no-transition *,
+  .no-transition *::before,
+  .no-transition *::after {
+    transition: none;
+  }
+
+  /* NavLink active state — light mode */
+  .mantine-NavLink-root[data-active] {
+    background-color: var(--color-brand-50);
+  }
+  .mantine-NavLink-root[data-active]:hover {
+    background-color: var(--color-brand-100);
+  }
+  .mantine-NavLink-root[data-active] .mantine-NavLink-label,
+  .mantine-NavLink-root[data-active] .mantine-NavLink-section {
+    color: var(--color-brand-600) !important;
+    font-weight: 600;
+  }
+
+  /* NavLink active state — dark mode */
+  [data-mantine-color-scheme="dark"] .mantine-NavLink-root[data-active] {
+    background-color: rgb(var(--color-brand-500-rgb) / 0.15);
+  }
+  [data-mantine-color-scheme="dark"] .mantine-NavLink-root[data-active]:hover {
+    background-color: rgb(var(--color-brand-500-rgb) / 0.25);
+  }
+  [data-mantine-color-scheme="dark"] .mantine-NavLink-root[data-active] .mantine-NavLink-label,
+  [data-mantine-color-scheme="dark"] .mantine-NavLink-root[data-active] .mantine-NavLink-section {
+    color: var(--color-brand-400) !important;
+  }
+
+  .mantine-Input-input::placeholder {
+    color: var(--text-placeholder);
+  }
+
+  .mantine-Input-input:focus {
+    border-color: var(--border-focus);
+    outline-color: rgb(var(--color-brand-500-rgb) / 0.15);
+  }
+
+  .mantine-Table-tr:hover {
+    background-color: var(--bg-hover);
+  }
+
+  .mantine-Tabs-tab[data-active] {
+    border-color: var(--color-brand-600);
+    color: var(--color-brand-600);
+  }
+
+  [data-mantine-color-scheme="dark"] .mantine-Tabs-tab[data-active] {
+    border-color: var(--color-brand-400);
+    color: var(--color-brand-400);
+  }
+
+  /* Focus — WCAG AAA compliant */
+  *:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      /* Animations too (spinners, pulses): one near-instant pass, not a loop. */
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-neutral-300) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--color-neutral-300);
+    border-radius: 3px;
+  }
+
+  /* Visually hidden but accessible to screen readers */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
+/* ─── View Transition Animations ─────────────────────────────────── */
+
+/*
+ * Only the inner content area transitions.
+ * The frame (header, navbar, footer, namespace selector) stays perfectly static.
+ */
+
+/* ── Keep frame elements completely static ── */
+::view-transition-group(tauto-header),
+::view-transition-group(tauto-navbar),
+::view-transition-group(tauto-footer),
+::view-transition-group(tauto-ns-selector) {
+  animation: none;
+}
+
+::view-transition-old(tauto-header),
+::view-transition-new(tauto-header),
+::view-transition-old(tauto-navbar),
+::view-transition-new(tauto-navbar),
+::view-transition-old(tauto-footer),
+::view-transition-new(tauto-footer),
+::view-transition-old(tauto-ns-selector),
+::view-transition-new(tauto-ns-selector) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ── Suppress the default root crossfade ── */
+::view-transition-old(root) {
+  animation: none;
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
